@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sewa Senjata Dungeon</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+      /* Base Theme - RPG System UI */
+      body {
+        background-color: #0d0e12;
+        color: #e0e0e0;
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 20px;
+        margin: 0;
+      }
+    
+      h1 {
+        color: #00d4ff;
+        text-transform: uppercase;
+        letter-spacing: 5px;
+        text-shadow: 0 0 15px rgba(0, 212, 255, 0.6);
+        margin-bottom: 30px;
+      }
+    
+      /* Dashboard Stats */
+      .dashboard {
+        display: flex;
+        gap: 15px;
+        width: 100%;
+        max-width: 800px;
+        margin-bottom: 30px;
+      }
+    
+      .stat-card {
+        flex: 1;
+        background: #16181d;
+        padding: 20px;
+        border: 1px solid #333;
+        border-radius: 12px;
+        text-align: center;
+        transition: 0.3s;
+      }
+    
+      .stat-card.special {
+        background: linear-gradient(135deg, #1a0b2e 0%, #00d4ff22 100%);
+        border-color: #4b0082;
+      }
+    
+      .stat-card h4 { margin: 0; font-size: 12px; color: #888; text-transform: uppercase; }
+      .stat-card h2 { margin: 10px 0 0; font-size: 28px; color: #fff; }
+    
+      /* Input Section */
+      .main-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+        max-width: 400px;
+        background: #16181d;
+        padding: 25px;
+        border-radius: 15px;
+        border: 1px solid #222;
+      }
+    
+      input {
+        background: #0d0e12;
+        border: 1px solid #333;
+        padding: 12px 15px;
+        color: white;
+        border-radius: 8px;
+        outline: none;
+        transition: 0.3s;
+      }
+    
+      input:focus { border-color: #00d4ff; box-shadow: 0 0 10px rgba(0, 212, 255, 0.3); }
+    
+      .btn-primary {
+        background: linear-gradient(45deg, #005f73, #0a9396);
+        color: white; border: none; padding: 14px;
+        cursor: pointer; font-weight: bold; border-radius: 8px;
+        text-transform: uppercase; margin-top: 10px;
+      }
+    
+      /* Search & Sort Area */
+      .action-bar {
+        width: 100%;
+        max-width: 800px;
+        margin-top: 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+      }
+    
+      .sort-buttons { display: flex; gap: 10px; }
+      
+      .btn-sort {
+        background: #16181d; color: #aaa; border: 1px solid #333;
+        padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 12px;
+      }
+    
+      .btn-sort:hover { color: #fff; border-color: #00d4ff; }
+    
+      /* Grid Hasil */
+      /* Container Utama Kartu */
+      #hasil {
+        display: grid;
+        /* Membuat kolom otomatis yang fleksibel, minimal lebar kartu 300px */
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+        gap: 25px; /* Kasih jarak antar kartu biar gak dempetan */
+        width: 100%;
+        max-width: 1100px;
+        margin-top: 40px;
+        padding-bottom: 50px; /* Biar ada jarak sama bagian bawah layar */
+      }
+
+      /* Styling per-kartu supaya lebih 'pop-out' */
+      #hasil > div {
+        transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+        cursor: default;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 250px; /* Samain tinggi minimal biar rapi barisannya */
+      }
+
+      /* Efek pas kursor lewat (Hover) */
+      #hasil > div:hover {
+        transform: translateY(-10px); /* Kartu naik sedikit */
+        box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4) !important;
+        border-color: #00d4ff !important;
+      }
+
+      /* Bikin tombol di dalem kartu rapi di bawah */
+      .btn-container {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+      }
+          </style>
+    
+    <body>
+        <h1>System Interface</h1>
+    
+        <div class="dashboard" id="dashboard">
+          <div class="stat-card">
+            <h4>Total Hunter</h4>
+            <h2 id="stat-total">0</h2>
+          </div>
+          <div class="stat-card special">
+            <h4>Rank S Hunter</h4>
+            <h2 id="stat-rank-s">0</h2>
+          </div>
+          <div class="stat-card">
+            <h4>Active Weapon</h4>
+            <h2 id="stat-senjata" style="color: #00d4ff;">0</h2>
+          </div>
+        </div>
+    
+        <div class="main-container">
+          <input type="text" id="input-hunter" placeholder="👤 Nama Hunter" />
+          <input type="text" id="input-level" placeholder="📊 Level (S/A/B/C)" />
+          <input type="text" id="input-senjata" placeholder="⚔️ Nama Senjata" />
+          <button class="btn-primary" onclick="prosesInput()">Sewa Senjata</button>
+        </div>
+    
+        <div class="action-bar">
+          <input type="text" id="input-search" placeholder="🔍 Cari Nama Hunter..." onkeyup="filterHunter()" style="width: 100%; max-width: 400px; border-radius: 25px; text-align: center;">
+          
+          <div class="sort-buttons">
+            <button class="btn-sort" onclick="urutkanHunter('level')">Urutkan Rank ⚔️</button>
+            <button class="btn-sort" onclick="urutkanHunter('nama')">Urutkan Nama 📝</button>
+            <button onclick="downloadLaporan()" style="background: #c1121f; color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 12px; margin-left: 10px;">Download PDF 📄</button>
+          </div>
+        </div>
+    
+        <div id="hasil"></div>
+    
+        <script src="B5 js.js"></script>
+    </body>
+</html>
